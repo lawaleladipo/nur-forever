@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nur - The Book of Light</title>
+    <style>
+        /* --- 🎨 THEME ENGINE: ROSE DAWN --- */
+        :root {
+            --bg-deep: #1a0f2b; --bg-gradient-start: #2d1b4c;
+            --accent: #f7c6c7; --accent-deep: #d09eb5;
+            --text-main: #fceef4; --glass: rgba(20, 20, 20, 0.75);
+            --glass-border: rgba(247, 198, 199, 0.2);
+            --shadow: rgba(0, 0, 0, 0.5);
+            --hero-text-grad: linear-gradient(to right, var(--accent), #fff, var(--accent));
+        }
+        [data-theme="light"] {
+            --bg-deep: #fff0f5; --bg-gradient-start: #ffe4e1;
+            --accent: #a64d79; --accent-deep: #803055;
+            --text-main: #4a2c40; --glass: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(166, 77, 121, 0.3);
+            --shadow: rgba(166, 77, 121, 0.15);
+            --hero-text-grad: linear-gradient(to right, var(--accent), #d09eb5, var(--accent));
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg-deep); color: var(--text-main); font-family: 'Georgia', serif; line-height: 1.7; overflow-x: hidden; transition: background 0.5s ease; -webkit-font-smoothing: antialiased; }
+        .theme-toggle { position: fixed; top: 20px; left: 20px; z-index: 11000; background: var(--glass); border: 1px solid var(--accent); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.3s; color: var(--accent); }
+        .theme-toggle:hover { transform: scale(1.1); }
+        .bg-art { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at 50% 50%, var(--bg-gradient-start) 0%, var(--bg-deep) 100%); }
+        .orb { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.3; animation: floatOrb 30s infinite alternate; }
+        .orb-1 { width: 500px; height: 500px; background: var(--accent); top: -10%; left: -10%; }
+        .orb-2 { width: 600px; height: 600px; background: var(--accent-deep); bottom: -10%; right: -20%; }
+        .reveal-section, .narrative-item { opacity: 0; transform: translateY(40px); transition: opacity 1.2s ease, transform 1.2s ease; }
+        .reveal-section.visible, .narrative-item.visible { opacity: 1; transform: translateY(0); }
+        @keyframes floatOrb { 0% { transform: translate(0,0); } 100% { transform: translate(40px, -40px); } }
+        @keyframes pulse { 50% { opacity: 0.7; transform: scale(0.95); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        #timeGate { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: radial-gradient(circle at center, var(--bg-gradient-start) 0%, var(--bg-deep) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10000; transition: opacity 1.5s ease; text-align: center; }
+        .islamic-pattern { width: 140px; height: 140px; border: 2px solid var(--accent); border-radius: 50%; position: relative; animation: pulse 3s infinite; margin-bottom: 30px; }
+        .btn-unlock { padding: 16px 45px; margin-top: 30px; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%); border: none; color: var(--bg-deep); font-weight: bold; border-radius: 50px; font-size: 1rem; letter-spacing: 3px; cursor: pointer; transition: transform 0.3s; }
+        .btn-unlock:hover { transform: scale(1.05); }
+
+        .hero { height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; text-align: center; }
+        .hero-bg-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; mask-image: linear-gradient(to bottom, black 40%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%); }
+        .hero-content { position: relative; z-index: 2; padding: 20px; }
+        .hero-title { font-size: 4rem; background: var(--hero-text-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 10px 0; }
+        
+        .container { padding: 0 20px; max-width: 1000px; margin: 0 auto; }
+        .sacred-message { margin: 50px auto 150px; padding: 60px 40px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 30px; text-align: center; box-shadow: 0 0 80px var(--shadow); }
+        .narrative-item { display: flex; align-items: center; gap: 50px; margin-bottom: 150px; }
+        .narrative-item:nth-child(even) { flex-direction: row-reverse; }
+        .narrative-image { flex: 1; border-radius: 20px; overflow: hidden; height: 500px; border: 1px solid var(--glass-border); position: relative; }
+        .narrative-image img, .gif-frame img, .mosaic-item img { width: 100%; height: 100%; object-fit: cover; }
+        .narrative-text { flex: 1; }
+        
+        .gif-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 150px; }
+        .gif-frame { border-radius: 15px; overflow: hidden; border: 1px solid var(--glass-border); height: 280px; }
+        
+        .mosaic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 150px; }
+        .mosaic-item { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--glass-border); height: 320px; }
+        
+        .forever { min-height: 50vh; display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 100px; }
+        .infinity-section { min-height: 40vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .infinity-icon { font-size: 3rem; color: var(--accent); margin-bottom: 20px; animation: pulse 3s infinite; }
+        
+        #starCounter { position: fixed; top: 20px; right: 20px; background: var(--bg-deep); border: 1px solid var(--accent); padding: 10px 20px; border-radius: 30px; color: var(--accent); z-index: 999; display: none; }
+        .star { position: absolute; font-size: 24px; cursor: pointer; opacity: 0; z-index: 100; transition: opacity 0.3s; }
+        .narrative-image:hover .star, .mosaic-item:hover .star { opacity: 0.9; }
+        .fade-in-down { animation: fadeInDown 1s ease-out forwards; }
+        .particle { position: fixed; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; }
+        
+        #secretModal { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 11000; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 1s; }
+        .secret-content { max-width: 600px; padding: 50px; text-align: center; border: 1px solid var(--accent); border-radius: 30px; background: radial-gradient(circle, var(--bg-gradient-start), var(--bg-deep)); transform: scale(0.9); transition: transform 0.5s; }
+        .close-secret { margin-top: 30px; background: transparent; border: 1px solid var(--accent-deep); color: var(--text-main); padding: 10px 30px; border-radius: 20px; cursor: pointer; }
+
+        @media (max-width: 768px) { .narrative-item { flex-direction: column !important; } .mosaic-grid { grid-template-columns: repeat(2, 1fr); } .hero-title { font-size: 2.5rem; } .narrative-image { height: 400px; } }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">☀︎</button>
+    <div class="bg-art"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+    <div id="timeGate">
+        <div style="display:flex; flex-direction:column; align-items:center;">
+            <div class="islamic-pattern"></div>
+            <div>
+                <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; color:var(--accent);">A Gift for My Wife</p>
+                <h1 style="font-size: 2.5rem; margin: 15px 0; color:var(--text-main);">The Book of Light</h1>
+            </div>
+            <button id="unlockBtn" class="btn-unlock" onclick="attemptUnlock()">Unveil</button>
+        </div>
+    </div>
+    
+    <div id="starCounter">Stars: <span id="starsFound">0</span>/5</div>
+    <div id="secretModal"><div class="secret-content"><h2 style="color:var(--accent); font-size:2rem; margin-bottom:20px;">The Revelation</h2><p style="font-size: 1.2rem; line-height: 1.8; color: var(--text-main);">You found every star hidden in the dark.<br><br>Just like in life, you always find the light, even when it's hard to see. These stars are just pixels, but you—my Nur—you are the real light of my world.<br><br>I love you.</p><button class="close-secret" onclick="closeSecret()">Close</button></div></div>
+    
+    <audio id="bg-music" loop><source src="song.mp3" type="audio/mpeg"></audio>
+
+    <section class="hero">
+        <img class="hero-bg-img" src="hero.jpg" alt="Background">
+        <div class="hero-content">
+            <div class="hero-arabic" style="font-size: 1.6rem; color: var(--accent); margin-bottom: 20px;">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا</div>
+            <h1 class="hero-title">Nur</h1>
+            <p style="font-style: italic; font-size: 1.2rem; color: var(--text-main);">Happy Birthday, My Light ❤️✨</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <section class="sacred-message reveal-section">
+            <div style="font-size: 1.8rem; color: var(--accent); margin-bottom: 30px;">Surah An-Nur (24:1)</div>
+            <div class="message-body">
+                <p>Today, I’m reminded that January 24 aligns with Surah An-Nur — a chapter about light, clarity, and guidance. And honestly, that feels like you.</p><br>
+                <p>Just like this verse speaks of clear signs, you bring clarity into my life. You are <strong>light</strong> in calm moments, <strong>strength</strong> in hard ones, and <strong>warmth</strong> in places that could have felt dark.</p><br>
+                <p>May this new year be filled with:</p>
+                <ul style="margin: 20px 0; padding-left: 20px; list-style: none; border-left: 2px solid var(--accent);"><li>✨ Light that guides your steps</li><li>🌿 Peace that settles your heart</li><li>😊 Joy that overflows effortlessly</li></ul>
+                <p style="margin-top: 20px;">I pray Allah continues to illuminate your path and reward you with goodness.</p>
+                <p style="text-align: right; font-style: italic; color: var(--accent); margin-top:20px;">Happy birthday, my light 🌙💛</p>
+            </div>
+        </section>
+
+        <section class="narrative">
+            <div class="narrative-item"><div class="narrative-image"><span class="star" onclick="collectStar(this)" style="top:10px; right:10px;">✨</span><img src="narrative1.jpg" alt="Clarity"></div><div class="narrative-text"><h2 style="font-size: 1.8rem; color: var(--accent);">Clarity</h2><p>Like water meets sky, you bring a calm clarity to my chaotic world.</p></div></div>
+            <div class="narrative-item"><div class="narrative-image"><img src="narrative2.jpg" alt="Depth"></div><div class="narrative-text"><h2 style="font-size: 1.8rem; color: var(--accent);">Depth</h2><p>You look at the world with wonder, and it makes me see everything differently.</p></div></div>
+            <div class="narrative-item"><div class="narrative-image"><span class="star" onclick="collectStar(this)" style="bottom:10px; left:10px;">✨</span><img src="narrative3.jpg" alt="Grace"></div><div class="narrative-text"><h2 style="font-size: 1.8rem; color: var(--accent);">Grace</h2><p>In every step, every gesture, you carry an elegance that stops time.</p></div></div>
+            <div class="narrative-item"><div class="narrative-image"><img src="narrative4.jpg" alt="Realness"></div><div class="narrative-text"><h2 style="font-size: 1.8rem; color: var(--accent);">Realness</h2><p>The unfiltered, grounded moments with you are my absolute favorite.</p></div></div>
+            <div class="narrative-item"><div class="narrative-image"><img src="narrative5.jpg" alt="Radiance"></div><div class="narrative-text"><h2 style="font-size: 1.8rem; color: var(--accent);">Radiance</h2><p>When beauty recognizes itself. You glow from the inside out.</p></div></div>
+            <div class="narrative-item"><div class="narrative-image"><span class="star" onclick="collectStar(this)" style="top:10px; left:10px;">✨</span><img src="narrative6.jpg" alt="Stature"></div><div class="narrative-text"><h2 style="font-size: 1.8rem; color: var(--accent);">Stature</h2><p>You wear your heritage like a crown. A Queen in every sense.</p></div></div>
+        </section>
+
+        <section class="gif-section reveal-section">
+            <h2 style="text-align: center; color: var(--accent); margin-bottom: 40px; font-size: 2rem;">Living Moments</h2>
+            <div class="gif-grid">
+                <div class="gif-frame"><img src="gif1.gif"></div><div class="gif-frame"><img src="gif2.gif"></div><div class="gif-frame"><img src="gif3.gif"></div><div class="gif-frame"><img src="gif4.gif"></div></div>
+        </section>
+
+        <section class="mosaic reveal-section">
+            <h2 style="text-align: center; color: var(--accent); margin-bottom: 40px;">A Mosaic of You</h2>
+            <div class="mosaic-grid">
+                <div class="mosaic-item"><img src="mosaic1.jpg"><span class="star" onclick="collectStar(this)" style="top:50%;left:50%">✨</span></div>
+                <div class="mosaic-item"><img src="mosaic2.jpg"></div><div class="mosaic-item"><img src="mosaic3.jpg"></div>
+                <div class="mosaic-item"><img src="mosaic4.jpg"><span class="star" onclick="collectStar(this)" style="bottom:10px;right:10px">✨</span></div>
+                <div class="mosaic-item"><img src="mosaic5.jpg"></div><div class="mosaic-item"><img src="mosaic6.jpg"></div>
+                <div class="mosaic-item"><img src="mosaic7.jpg"></div><div class="mosaic-item"><img src="mosaic8.jpg"></div>
+                <div class="mosaic-item"><img src="mosaic9.jpg"></div><div class="mosaic-item"><img src="mosaic10.jpg"></div>
+                <div class="mosaic-item"><img src="mosaic11.jpg"></div><div class="mosaic-item"><img src="mosaic12.jpg"></div>
+            </div>
+        </section>
+
+        <section class="forever reveal-section" id="sec-forever">
+            <div style="margin-bottom: 80px;">
+                <div style="font-size: 2.2rem; color: var(--accent); margin-bottom: 20px; font-family: 'Times New Roman', serif;">اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ</div>
+                <div style="font-size: 1.2rem; color: var(--text-main); line-height: 1.8;">"Allah is the Light of the heavens and the earth..."<br><span style="opacity: 0.8; font-size: 1rem;">(Surah An-Nur 24:35)</span><br><br><span style="color: var(--accent);">And you, my beloved, are the light of my world.</span></div>
+            </div>
+            <div class="forever-content">
+                <div class="forever-img" style="margin-bottom: 40px;"><img src="forever.jpg" style="width:100%; display:block; border-radius:20px; box-shadow: 0 0 30px var(--glass-border);" alt="Forever"></div>
+                <h2 style="color:var(--accent); font-size: 2.2rem; margin-bottom: 25px; text-transform: uppercase; letter-spacing: 2px;">The Promise</h2>
+                <div style="font-size: 1.15rem; line-height: 1.9; color: var(--text-main);">
+                    <p>Every pixel of this site will exist as long as the internet does.<br>Like my love for you—eternal, unbreakable, infinite.</p><br>
+                    <p style="font-style: italic; opacity: 0.9;">"I cannot sleep without you by my side"—you always say.<br>And I say: I cannot exist without you in my life.</p>
+                </div>
+                <p style="margin-top: 40px; color: var(--accent); font-weight: bold; font-size: 1.3rem;">Forever yours,<br>Toyib<br><small style="font-size: 0.9rem; opacity: 0.7; font-weight: normal; color: var(--text-main);">22.06.2025</small></p>
+            </div>
+        </section>
+
+        <section class="infinity-section reveal-section">
+            <div class="infinity-icon">∞</div><p style="font-size:1.5rem; letter-spacing:2px; color:var(--text-main);">This page does not end.</p><p style="font-size: 1rem; margin-top: 10px; opacity: 0.6; color:var(--text-main);">Just like us.</p>
+        </section>
+    </div>
+
+    <script>
+        const TEST_MODE = true; // ⚠️ TRUE for testing, FALSE for Jan 24
+        const BIRTHDAY_MONTH = 0; 
+        const BIRTHDAY_DAY = 24;
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+        }
+        (function initTheme() { document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'dark'); })();
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } });
+        }, { threshold: 0.1 });
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.reveal-section, .narrative-item').forEach(el => observer.observe(el));
+        });
+
+        let stars = 0;
+        function collectStar(el) {
+            if(el.style.opacity === '0') return;
+            el.style.opacity = '0'; el.style.pointerEvents = 'none';
+            stars++; document.getElementById('starsFound').innerText = stars;
+            el.style.transform = "scale(3)"; setTimeout(() => el.style.display="none", 300);
+            if(stars === 5) revealSecret();
+        }
+        function revealSecret() { burstConfetti(); const m = document.getElementById('secretModal'); m.style.display='flex'; setTimeout(() => { m.style.opacity='1'; m.querySelector('.secret-content').style.transform='scale(1)'; }, 50); }
+        function closeSecret() { const m = document.getElementById('secretModal'); m.style.opacity='0'; setTimeout(() => { m.style.display='none'; }, 500); }
+        
+        function attemptUnlock() {
+            const now = new Date();
+            if (TEST_MODE || (now.getMonth() === BIRTHDAY_MONTH && now.getDate() >= BIRTHDAY_DAY)) {
+                burstConfetti();
+                document.getElementById('timeGate').style.opacity = '0';
+                setTimeout(() => { 
+                    document.getElementById('timeGate').style.display = 'none'; 
+                    document.getElementById('starCounter').style.display = 'block';
+                    document.getElementById('starCounter').classList.add('fade-in-down');
+                }, 1500);
+                const music = document.getElementById('bg-music');
+                music.volume = 0; music.play().then(() => {
+                    let vol = 0; let ramp = setInterval(() => { if (vol < 1) { vol += 0.01; music.volume = vol; } else clearInterval(ramp); }, 80);
+                }).catch(e => console.log("Audio waiting"));
+            } else {
+                document.getElementById('unlockBtn').innerText = "Wait for Jan 24 🔒";
+            }
+        }
+        function burstConfetti() {
+            for(let i=0; i<80; i++) {
+                const p = document.createElement('div'); p.classList.add('particle'); document.body.appendChild(p);
+                const x = window.innerWidth/2; const y = window.innerHeight/2;
+                const destX = x + (Math.random()-0.5)*800; const destY = y + (Math.random()-0.5)*800;
+                p.style.left = x+'px'; p.style.top = y+'px';
+                p.style.backgroundColor = ['#f7c6c7', '#d09eb5', '#fceef4'][Math.floor(Math.random()*3)];
+                p.style.transition = `all 1.5s ease-out ${Math.random()*0.5}s`;
+                setTimeout(() => { p.style.transform = `translate(${destX-x}px, ${destY-y}px)`; p.style.opacity = '0'; }, 10);
+                setTimeout(() => p.remove(), 2000);
+            }
+        }
+    </script>
+</body>
+</html>
