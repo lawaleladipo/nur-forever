@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Architecture of Us — Absolute Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg-dark: #0A1610;
+    --card-dark: #0D2116;
+    --card-light: #F7F4EB;
+    --text-dark: #0D2116;
+    --text-light: #F7F4EB;
+    --gold: #D4B27A;
+    --border-alpha: rgba(212, 178, 122, 0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+    min-height: 100vh;
+  }
+
+  .portfolio-header {
+    text-align: center;
+    margin-bottom: 40px;
+    max-width: 500px;
+  }
+  .portfolio-header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 2.2rem;
+    color: var(--gold);
+    letter-spacing: -0.02em;
+  }
+  .portfolio-header p {
+    font-size: 0.8rem;
+    color: rgba(247, 244, 235, 0.6);
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .deck-stream {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .capture-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.5);
+    transition: transform 0.4s ease;
+  }
+  .capture-card:hover { transform: translateY(-4px); }
+
+  .theme-dark { background-color: var(--card-dark); color: var(--text-light); }
+  .theme-light { background-color: var(--card-light); color: var(--text-dark); }
+
+  .card-frame {
+    position: absolute;
+    inset: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px;
+    z-index: 2;
+  }
+  .theme-light .card-frame { border: 1px dashed rgba(13, 33, 22, 0.15); border-radius: 4px; }
+  .theme-dark .card-frame { border: 1px solid rgba(214, 178, 122, 0.15); border-radius: 4px; }
+
+  .card-meta { display: flex; justify-content: space-between; align-items: center; width: 100%; z-index: 10; }
+  .slide-id { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em; opacity: 0.5; }
+  .card-tag { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.2em; font-weight: 500; }
+  .theme-dark .card-tag { color: var(--gold); }
+  .theme-light .card-tag { color: var(--text-dark); opacity: 0.7; }
+
+  .card-body { display: flex; flex-direction: column; justify-content: center; flex-grow: 1; width: 100%; }
+  .center-align { text-align: center; align-items: center; }
+
+  .serif-title { font-family: 'Cormorant Garamond', serif; font-weight: 400; line-height: 1.15; }
+  .arabic-script { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; direction: rtl; line-height: 1.6; font-weight: 300; }
+  .display-large { font-size: 3.2rem; }
+  .display-medium { font-size: 2.1rem; }
+  
+  .body-copy { font-size: 0.78rem; line-height: 1.6; font-weight: 400; margin-top: 12px; }
+  .theme-dark .body-copy { color: rgba(247, 244, 235, 0.7); }
+  .theme-light .body-copy { color: rgba(13, 33, 22, 0.8); }
+
+  .divider-line { width: 32px; height: 1px; margin: 16px 0; }
+  .theme-dark .divider-line { background-color: var(--gold); opacity: 0.4; }
+  .theme-light .divider-line { background-color: var(--text-dark); opacity: 0.2; }
+
+  .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(13, 33, 22, 0.08); }
+  .metric-value { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 500; }
+  .metric-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.6; }
+
+  .photo-bg { background-size: cover; background-position: center; position: absolute; inset: 0; z-index: 1; }
+  .tint-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(10,22,16,0.7), rgba(5,12,8,0.85)); z-index: 1; }
+  .inner-badge { background: rgba(13, 33, 22, 0.85); color: #f7f4eb; padding: 24px 16px; border-radius: 50%; width: 142px; height: 142px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3); border: 1px dashed rgba(214,178,122,0.4); backdrop-filter: blur(4px); }
+
+  .watermark { font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.4; text-align: center; width: 100%; z-index: 10; }
+</style>
+</head>
+<body>
+
+<div class="portfolio-header">
+  <h1>The Architecture of Us</h1>
+  <p>Editorial Screengrab Deck // Optimized 1:1 Social Ratio</p>
+</div>
+
+<div class="deck-stream">
+
+  <!-- CARD 1: THE MANIFESTO COVER -->
+  <div class="capture-card theme-dark">
+    <div class="card-frame">
+      <div class="card-meta">
+        <span class="card-tag">Volume I // Edition 2026</span>
+        <span class="slide-id">01/10</span>
+      </div>
+      <div class="card-body center-align">
+        <h1 class="serif-title display-large" style="color: var(--text-light);">Us.</h1>
+        <div class="divider-line"></div>
+        <p style="font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.9;">From Lagos to Makkah</p>
+        <p style="font-size: 0.65rem; font-style: italic; opacity: 0.5; margin-top: 4px;">One thread. One promise.</p>
+      </div>
+      <div class="watermark">Olawale & Islamiyyah</div>
+    </div>
+  </div>
+
+  <!-- CARD 2: THE SACRED ANCHOR -->
+  <div class="capture-card" style="background: #050C08;">
+    <div class="photo-bg" style="background-image: url('IMG_8021.jpg');"></div>
+    <div class="tint-overlay"></div>
+    <div class="card-frame" style="color: var(--text-light); border: 1px solid rgba(214, 178, 122, 0.25);">
+      <div class="card-meta">
+        <span class="card-tag" style="color: var(--gold);">The Foundation</span>
+        <span class="slide-id" style="opacity: 0.6;">02/10</span>
+      </div>
+      <div class="card-body center-align" style="padding: 0 10px;">
+        <p class="arabic-script" style="color: var(--text-light); margin-bottom: 16px;">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا</p>
+        <div class="divider-line" style="background-color: var(--gold); opacity: 0.5; margin: 4px 0 16px;"></div>
+        <p class="serif-title" style="font-size: 1.15rem; font-style: italic; line-height: 1.5; max-width: 280px; text-align: center;">
+          "And among His signs is that He created for you mates from among yourselves."
+        </p>
+        <p style="font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 14px; opacity: 0.7; color: var(--gold);">— Surah Ar-Rum</p>
+      </div>
+      <div class="watermark" style="opacity: 0.4;">The Book of Light</div>
+    </div>
+  </div>
+
+  <!-- CARD 3: THE CLOCK TOWER HORIZON -->
+  <div class="capture-card" style="background: #050C08;">
+    <div class="photo-bg" style="background-image: url('IMG_7634.jpg');"></div>
+    <div class="tint-overlay"></div>
+    <div class="card-frame" style="color: var(--text-light); border: 1px solid rgba(214, 178, 122, 0.15);">
+      <div class="card-meta">
+        <span class="card-tag" style="color: var(--gold);">Ramadan 1446 · First Umrah</span>
+        <span class="slide-id" style="opacity: 0.6;">03/10</span>
+      </div>
+      <div class="card-body center-align">
+        <span style="font-size: 1.1rem; color: var(--gold); margin-bottom: 12px;">🕋</span>
+        <h2 class="serif-title" style="font-size: 1.5rem; text-align: center; font-style: italic; max-width: 290px; line-height: 1.35;">
+          "Our last ten nights of Ramadan, inside the quietest sanctuary."
+        </h2>
+        <div class="divider-line" style="margin: 16px 0;"></div>
+        <p style="font-size: 0.75rem; text-align: center; max-width: 280px; font-weight: 300; line-height: 1.6; opacity: 0.85;">
+          Between tawaf and tahajjud, we laid a foundation not just for a marriage — but for a life of barakah.
+        </p>
+      </div>
+      <div class="watermark" style="opacity: 0.5; color: var(--gold);">The Sanctuary Safehouse</div>
+    </div>
+  </div>
+
+  <!-- CARD 4: THE SANCTUARY MOSAIC (4-IN-1 GRID) -->
+  <div class="capture-card p-2 grid grid-cols-2 grid-rows-2 gap-1 bg-[#F3F1E9] shadow-2xl rounded-sm relative">
+    <div class="bg-stone-300 overflow-hidden relative">
+      <img src="IMG_4904.jpg" alt="Makkah Horizon" class="w-full h-full object-cover">
+    </div>
+    <div class="bg-stone-300 overflow-hidden relative">
+      <img src="IMG_4896.jpg" alt="Hand heart framing Kaaba" class="w-full h-full object-cover">
+    </div>
+    <div class="bg-stone-300 overflow-hidden relative">
+      <img src="IMG_7949.jpg" alt="Couples selfie complex" class="w-full h-full object-cover">
+    </div>
+    <div class="bg-stone-300 overflow-hidden relative">
+      <img src="IMG_8545.jpg" alt="Sitting under Madinah umbrellas" class="w-full h-full object-cover">
+    </div>
+    
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+      <div class="w-32 h-32 rounded-full bg-[#F3F1E9] text-[#0B2216] border border-[#0B2216]/10 p-4 flex flex-col justify-center items-center text-center shadow-xl">
+        <span class="text-xs mb-1 text-[#0B2216]">♥</span>
+        <p class="font-serif text-[10px] uppercase tracking-wider font-semibold leading-tight text-[#0B2216]">
+          A Journey We'll Always Be Grateful For.
+        </p>
+      </div>
+    </div>
+
+    <div class="absolute top-4 left-4 z-20 bg-[#F3F1E9]/90 px-2 py-0.5 rounded-sm backdrop-blur-sm border border-[#0B2216]/10">
+      <span class="text-[9px] uppercase tracking-wider font-semibold text-[#0B2216]">The Mosaic Overview</span>
+    </div>
+    <span class="absolute top-4 right-4 text-[11px] text-[#0B2216] tracking-widest font-medium z-20 bg-[#F3F1E9]/90 px-1.5 py-0.5 rounded-sm backdrop-blur-sm">04/10</span>
+    <span class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-[9px] text-[#0B2216] tracking-widest opacity-60 font-medium z-20 uppercase">Sanctuary Architecture</span>
+  </div>
+
+  <!-- CARD 5: THE INTEGRITY METRICS -->
+  <div class="capture-card theme-light">
+    <div class="card-frame">
+      <div class="card-meta">
+        <span class="card-tag">The Architecture</span>
+        <span class="slide-id">05/10</span>
+      </div>
+      <div class="card-body" style="justify-content: flex-start; margin-top: 24px;">
+        <h2 class="serif-title display-medium">The receipts.</h2>
+        <p class="body-copy" style="margin-top: 4px; margin-bottom: 12px; font-size: 0.72rem;">An archive of verified infrastructure.</p>
+        
+        <div class="metric-row">
+          <span class="metric-label">Archived Messages</span>
+          <span class="metric-value">161,015</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Shared Media Files</span>
+          <span class="metric-value">8,602</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Targeted Emojis</span>
+          <span class="metric-value">28,757</span>
+        </div>
+      </div>
+      <div class="watermark">Data Integrity Verified</div>
+    </div>
+  </div>
+
+  <!-- CARD 6: THE MILESTONES -->
+  <div class="capture-card theme-dark" style="background-color: #09140E;">
+    <div class="card-frame">
+      <div class="card-meta">
+        <span class="card-tag" style="letter-spacing: 0.25em; color: var(--gold);">The Nexus Point</span>
+        <span class="slide-id">06/10</span>
+      </div>
+      <div class="card-body" style="justify-content: space-between; margin-top: 20px; padding-bottom: 10px;">
+        <div>
+          <span style="font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.3em; opacity: 0.4; display: block; margin-bottom: 4px;">Phase Transition</span>
+          <h2 class="serif-title" style="font-size: 1.8rem; font-weight: 300; line-height: 1.1; color: var(--text-light); letter-spacing: -0.01em;">The Realization.</h2>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px; margin: 15px 0;">
+          <p class="serif-title" style="font-size: 0.85rem; font-style: italic; line-height: 1.4; color: rgba(247, 244, 235, 0.95); padding-left: 14px; border-left: 1px solid var(--gold);">
+            What I had been reaching for finally met me halfway, <span style="color: var(--gold); font-weight: 400;">the month after we did.</span>
+          </p>
+          <p class="serif-title" style="font-size: 0.85rem; font-style: italic; line-height: 1.4; color: rgba(247, 244, 235, 0.95); padding-left: 14px; border-left: 1px solid rgba(212, 178, 122, 0.4);">
+            She answered a call most wait years for, then quietly signed up for <span style="border-bottom: 1px dashed rgba(212,178,122,0.5); padding-bottom: 1px;">one more lesson</span>.
+          </p>
+          <p class="serif-title" style="font-size: 0.85rem; font-style: italic; line-height: 1.4; color: rgba(247, 244, 235, 0.95); padding-left: 14px; border-left: 1px solid rgba(212, 178, 122, 0.4);">
+            Rooms across the city started looking like her, <span style="font-weight: 300; opacity: 0.8;">one wall at a time.</span>
+          </p>
+          <p class="serif-title" style="font-size: 0.85rem; font-style: italic; line-height: 1.4; color: var(--gold); padding-left: 14px; border-left: 1px solid var(--gold);">
+            A passport, stamped at the exact right time.
+          </p>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(214,178,122,0.15); padding-top: 12px;">
+          <span style="font-size: 0.55rem; letter-spacing: 0.15em; opacity: 0.4; font-weight: 500;">MANIFEST STATUS // ACCOMPLISHED</span>
+          <span style="font-family: 'Cormorant Garamond', serif; font-size: 0.8rem; letter-spacing: 0.05em; font-weight: 400; color: var(--text-light); opacity: 0.75;">None of it loud. All of it earned.</span>
+        </div>
+      </div>
+      <div class="watermark" style="letter-spacing: 0.4em; opacity: 0.2;">Sovereign Calibration</div>
+    </div>
+  </div>
+
+  <!-- CARD 7: WINTER WONDERLAND NEON BACKDROP -->
+  <div class="capture-card" style="background: #050C08;">
+    <div class="photo-bg" style="background-image: url('IMG_6886.jpg');"></div>
+    <div class="tint-overlay" style="background: linear-gradient(to bottom, rgba(10,22,16,0.5), rgba(5,12,8,0.75));"></div>
+    <div class="card-frame" style="border: 1px solid rgba(214, 178, 122, 0.15);">
+      <div class="card-meta">
+        <span class="card-tag" style="color: var(--gold);">Stasis Status</span>
+        <span class="slide-id" style="opacity: 0.6;">07/10</span>
+      </div>
+      <div class="card-body center-align">
+        <div class="inner-badge">
+          <span style="font-size: 0.7rem; color: var(--gold); margin-bottom: 4px;">✨</span>
+          <p class="serif-title" style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.5; font-weight: 400; color: var(--text-light);">Bright Lights<br>& Neon<br>Sanctuaries<br>1446.</p>
+        </div>
+      </div>
+      <div class="watermark" style="opacity: 0.3;">Continuous Loop</div>
+    </div>
+  </div>
+
+  <!-- CARD 8: THE VOCABULARY ENGINE -->
+  <div class="capture-card theme-light">
+    <div class="card-frame">
+      <div class="card-meta">
+        <span class="card-tag">Linguistic Mapping</span>
+        <span class="slide-id">08/10</span>
+      </div>
+      <div class="card-body center-align">
+        <p style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.7; font-weight: 600; margin-bottom: 2px;">WHAT WE SAY</p>
+        <div style="font-size: 0.65rem; color: #A35E47; margin-bottom: 6px;">♥</div>
+        <h2 class="serif-title" style="font-size: 1.7rem; font-weight: 400; letter-spacing: -0.01em;">The vocabulary</h2>
+        <span class="serif-title" style="font-size: 4rem; color: var(--text-dark); line-height: 1; margin: 4px 0 8px; font-weight: 300; display: block;">1,795</span>
+        <p class="body-copy" style="max-width: 250px; text-align: center; font-size: 0.75rem; font-style: italic; margin-top: 0; opacity: 0.85;">
+          “I love you” / “My husband” / “Oko mi” moments
+        </p>
+        <div style="font-size: 1.2rem; margin-top: 14px; opacity: 0.4;">🌿</div>
+      </div>
+      <div class="watermark">Internal Lexicon Coverage</div>
+    </div>
+  </div>
+
+  <!-- CARD 9: CLOCK TOWER PROFILE BACKDROP (CLEAN OVERLAY) -->
+  <div class="capture-card" style="background: #050C08;">
+    <div class="photo-bg" style="background-image: url('IMG_7514.jpg');"></div>
+    <div class="tint-overlay" style="background: linear-gradient(to bottom, rgba(10,22,16,0.65), rgba(5,12,8,0.85));"></div>
+    <div class="card-frame" style="border: 1px solid rgba(214, 178, 122, 0.15);">
+      <div class="card-meta">
+        <span class="card-tag" style="color: var(--gold);">Operational Security</span>
+        <span class="slide-id" style="opacity: 0.6;">09/10</span>
+      </div>
+      <div class="card-body center-align" style="justify-content: flex-start; margin-top: 30px;">
+        <p class="serif-title" style="font-size: 1.05rem; line-height: 1.6; color: var(--text-light); letter-spacing: 0.03em; text-align: center; max-width: 300px; font-style: italic;">
+          Not flawless timing.<br>
+          Not a linear blueprint.<br>
+          Just an intentional stack.<br>
+          <span style="color: var(--gold); font-weight: 400;">Still selecting each other every single loop.</span>
+        </p>
+      </div>
+      <div class="watermark" style="opacity: 0.3;">Resilience Strategy</div>
+    </div>
+  </div>
+
+  <!-- CARD 10: METAVERSE OUTRO CLOSING -->
+  <div class="capture-card" style="background: #050C08;">
+    <div class="photo-bg" style="background-image: url('IMG_7334.jpg');"></div>
+    <div class="tint-overlay"></div>
+    <div class="card-frame" style="border: 1px solid rgba(214, 178, 122, 0.35);">
+      <div class="card-meta">
+        <span class="card-tag" style="color: var(--gold); font-weight: 600;">The Terminal Node</span>
+        <span class="slide-id" style="opacity: 0.6;">10/10</span>
+      </div>
+      <div class="card-body center-align">
+        <p class="arabic-script" style="color: var(--gold); font-size: 1.3rem; margin-bottom: 12px;">اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ</p>
+        <p class="serif-title" style="font-size: 0.95rem; line-height: 1.5; max-width: 320px; text-align: center; color: var(--text-light);">
+          "Allah is the Light of the heavens and the earth..."<br>
+          And you, my beloved, are the light of my world.
+        </p>
+        <div class="divider-line" style="background-color: var(--gold); opacity: 0.4; margin: 12px 0;"></div>
+        <p class="body-copy" style="font-size: 0.7rem; max-width: 290px; text-align: center; opacity: 0.8; line-height: 1.5; color: var(--text-light);">
+          Every pixel exists as long as the internet does. Like my love for you — unbreakable, infinite.
+        </p>
+        <p style="font-size: 0.65rem; letter-spacing: 0.05em; opacity: 0.8; margin-top: 18px; text-transform: uppercase; color: var(--gold); font-weight: 500;">
+          Forever yours, Toyib · 22.06.2025
+        </p>
+      </div>
+      <div class="watermark" style="opacity: 0.25;">Infinite Loop Achieved</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
